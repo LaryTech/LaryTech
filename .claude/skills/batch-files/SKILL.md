@@ -100,7 +100,7 @@ endlocal
 
 ```bat
 if exist "output.txt" echo File found
-if not defined _MY_VAR echo Variable not set
+if "_%_MY_VAR%"=="_" echo Variable not set
 if "%_STATUS%"=="ready" (echo Go) else (echo Wait)
 if %ERRORLEVEL% neq 0 echo Command failed
 ```
@@ -471,7 +471,7 @@ exit /b %ERRORLEVEL%
 
 :main
     call :parse_args %*
-    if not defined _TARGET (
+    if "_%_TARGET%"=="_" (
         echo ERROR: --target is required. 1>&2
         call :usage
         exit /b 1
@@ -498,7 +498,7 @@ exit /b %ERRORLEVEL%
 ### Best Practices
 
 1. **Always start with `@echo off` and `setlocal`** — Prevents noisy output and variable leakage to the caller.
-2. **Validate inputs before processing** — Check required arguments and file existence early. Use `if not defined` and `if not exist`.
+2. **Validate inputs before processing** — Check required arguments and file existence early. Use `if "_%VAR%"=="_"` (see *Testing Whether a Variable Has a Value* for the exceptions) and `if not exist`.
 3. **Quote paths and variables** — Use `"%~1"` and `"%_MY_PATH%"` to handle spaces and special characters safely.
 4. **Use `exit /b` instead of `exit`** — Avoids closing the parent console window.
 5. **Return meaningful exit codes** — `exit /b 0` for success, non-zero for specific failures.
