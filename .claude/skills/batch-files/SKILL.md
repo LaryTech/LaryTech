@@ -653,6 +653,19 @@ command < input.txt         & REM Read stdin from file
 command > NUL 2>&1          & REM Discard all output
 ```
 
+### Writing an Empty Line
+
+Use `echo.` to write an empty line, to the console or to a file:
+
+```bat
+echo.
+>> "%OUT%" echo.
+```
+
+- Plain `echo` with no text does not write an empty line; it prints the echo state (`ECHO is off.`).
+- `echo.` is preferred for readability: the intent is visible at a glance.
+- Known limitation: cmd.exe also treats `echo.` as a possible file name. If the current directory contains a file named `echo` (no extension), the line fails with "'echo.' is not recognized as an internal or external command" and no empty line is written. When a script runs in arbitrary folders (e.g. started from a file manager, where the current directory is the active panel), this risk is small but real; `echo(` avoids it, at the cost of looking like an unclosed parenthesis.
+
 ## Writing Production-Quality Batch Files
 
 ### Standard Script Structure
