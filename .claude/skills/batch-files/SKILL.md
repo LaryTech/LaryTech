@@ -404,6 +404,40 @@ echo %_STR:Hello=%            & REM " World" (remove "Hello")
 if not "%_STR:World=%"=="%_STR%" echo Contains "World"
 ```
 
+### Padding to a Fixed Column Width
+
+To align output in columns (e.g. the `:` after variable names of different lengths), append spaces to the name and cut the result to a fixed width:
+
+```bat
+REM Width 18; the literal after %VNAME% must contain at least 18 spaces
+set "PAD=%VNAME%                  "
+set "PAD=!PAD:~0,18!"
+echo [OK-SETAT] !PAD! : "%VVAL%"
+```
+
+Output:
+
+```text
+[OK-SETAT] COMMANDER_EXE      : "C:\totalcmd\TOTALCMD64.EXE"
+[OK-SETAT] COMMANDER_PATH     : "C:\totalcmd"
+[OK-SETAT] COMMANDER_DRIVE    : "C:"
+```
+
+In a loop over variable names, use the `for` variable directly and read the values with delayed expansion (`%VNAME%` would be expanded once, when the block is parsed):
+
+```bat
+setlocal EnableDelayedExpansion
+for %%V in (COMMANDER_EXE, COMMANDER_PATH, COMMANDER_DRIVE) do (
+    set "PAD=%%V                  "
+    set "PAD=!PAD:~0,18!"
+    echo [OK-SETAT] !PAD! : "!%%V!"
+)
+```
+
+- Requires `EnableDelayedExpansion` (`!PAD:~0,18!`).
+- A name longer than the width is truncated; choose the width from the longest name.
+- cmd.exe has no `printf`-style format (`%-18s`): in a batch file `%-18s ... %` is parsed as a variable reference, not as a format specifier.
+
 ## Functions
 
 Functions use labels, CALL, and SETLOCAL/ENDLOCAL:
@@ -662,9 +696,7 @@ echo.
 >> "%OUT%" echo.
 ```
 
-- Plain `echo` with no text does not write an empty line; it prints the echo state (`ECHO is off.`).
 - `echo.` is preferred for readability: the intent is visible at a glance.
-- Known limitation: cmd.exe also treats `echo.` as a possible file name. If the current directory contains a file named `echo` (no extension), the line fails with "'echo.' is not recognized as an internal or external command" and no empty line is written. When a script runs in arbitrary folders (e.g. started from a file manager, where the current directory is the active panel), this risk is small but real; `echo(` avoids it, at the cost of looking like an unclosed parenthesis.
 
 ## Writing Production-Quality Batch Files
 
