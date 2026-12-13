@@ -352,14 +352,12 @@ Separate an explicit help request from an argument error with two labels at the 
 ```bat
 :help
 echo Usage: %~nx0 --input "file.txt" [--output "dir"] [--help]
-timeout /t 10 /nobreak >nul
-exit /b 0
+timeout /t 10 /nobreak & exit /b 0
 
 :usage
 echo [ERROR] Missing or invalid arguments.
 echo Usage: %~nx0 --input "file.txt" [--output "dir"] [--help]
-timeout /t 5 /nobreak >nul
-exit /b 1
+timeout /t 5 /nobreak & exit /b 1
 ```
 
 | Label | Reached when | Exit code |
@@ -370,7 +368,12 @@ exit /b 1
 Rules:
 
 - **Reach both labels with `goto` from the main flow**, not with `call`. Then `exit /b` ends the script; from inside a `call`ed subroutine it would only end the subroutine and the script would continue.
-- **Keep `timeout` when the script may be started from a GUI** (e.g. a file manager button): the console window closes as soon as the script exits, so the message could not be read. `/nobreak` ignores key presses; `>nul` hides the countdown.
+- **Keep `timeout` when the script may be started from a GUI** (e.g. a file manager button): the console window closes as soon as the script exits, so the message could not be read. `/nobreak` ignores key presses.
+- **End help, debug and error routines with `timeout` and `exit /b` on one line**, joined by `&`: `timeout /t N /nobreak & exit /b CODE`. Do not write them on two lines and do not redirect `timeout` to `nul`:
+  - the pause and the exit form one unit, so neither can be lost or separated when the routine is edited;
+  - `&` runs `exit /b` unconditionally, whatever `timeout` returns;
+  - without `>nul` the countdown stays visible, so the user sees how long the window will remain open;
+  - inside a parenthesized block the form is the same: `(echo [ERROR] ... & timeout /t 5 /nobreak & exit /b 1)` or one command per line with the last line `timeout /t 5 /nobreak & exit /b 1`.
 - **`%~nx0` shows the script name only if arguments were shifted with `SHIFT /1`**; plain `SHIFT` also shifts `%0`.
 - **The syntax line appears in both labels.** Keep the two copies identical when the syntax changes.
 - **Initialize the variables filled by the parsing loop before the loop**, so values inherited from the caller's console are not taken as arguments:
