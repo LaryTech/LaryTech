@@ -802,8 +802,6 @@ When batch scripting reaches its limits, these tools extend cmd.exe capabilities
 | **GnuWin32** | Individual GNU utilities as native Windows executables |
 | **PowerShell** | Modern Windows scripting with .NET integration |
 
-Use batch when you need: fast startup, simple file operations, PATH-based CLI tools, or Task Scheduler integration. Consider PowerShell or WSL for complex data processing, REST APIs, or object-oriented scripting.
-
 ## CMD Keyboard Shortcuts
 
 | Shortcut | Action |
