@@ -303,9 +303,9 @@ if "%~1"=="" goto :args_done
 if /i "%~1"=="--help" goto :usage
 if /i "%~1"=="--output" (
     set "_OUTPUT_DIR=%~2"
-    shift
+    shift /1
 )
-shift
+shift /1
 goto :parse_args
 :args_done
 ```
