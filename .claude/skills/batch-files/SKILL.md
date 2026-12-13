@@ -310,6 +310,41 @@ goto :parse_args
 :args_done
 ```
 
+### Rejecting Unknown Options
+
+When options and positional values are mixed, every parameter that is not a recognized option falls through to the positional assignment, including a mistyped option (e.g. `--ouput`). The mistyped option would silently become a positional value. Reject any remaining parameter that starts with `-` before assigning it:
+
+```bat
+setlocal EnableExtensions EnableDelayedExpansion
+for %%V in (_WORD1, _WORD2, _OUTPUT_DIR, _ARG) do set "%%~V="
+
+:parse_args
+if "%~1"=="" goto :args_done
+if /i "%~1"=="--output" set "_OUTPUT_DIR=%~2" & shift /1 & shift /1 & goto :parse_args
+if /i "%~1"=="--help"   goto :help
+REM Unknown option (starts with -): error, not a positional value
+set "_ARG=%~1"
+if "!_ARG:~0,1!"=="-" (
+    echo [ERROR] Unknown option: "!_ARG!"
+    goto :usage
+)
+REM Not a recognized option: the first becomes _WORD1, the second _WORD2
+if not defined _WORD1 (set "_WORD1=%~1") else if not defined _WORD2 set "_WORD2=%~1"
+shift /1
+goto :parse_args
+:args_done
+```
+
+Rules:
+
+- **Each recognized option consumes itself and its value, then jumps back with `goto :parse_args`.** Its value is never re-tested on the same pass, so a value that looks like an option (e.g. `--output --help`) is not reinterpreted, and option values are not subject to the `-` check.
+- **Place the `-` check after all recognized options and before the positional assignment.**
+- **Name the offending parameter** in the error message before `goto :usage`; the generic usage text alone does not show what was wrong.
+- **Copy the parameter into a variable first.** Substring extraction (`:~0,1`) works only on variables, not on `%1`. Add the variable (`_ARG`) to the initialization list.
+- **Prefer `!_ARG:~0,1!` (delayed expansion).** The value is substituted after the line is parsed, so a parameter beginning with `"` does not break the comparison. Without delayed expansion, `"%_ARG:~0,1%"` also works here (the loop lines are not inside a block), but fails when the value begins with `"`.
+- **Trade-off:** a positional value that begins with `-` (e.g. searching for `-x`) can no longer be passed. Document this limitation in the script header.
+- Each pass handles exactly one positional parameter; the second one is assigned on a later pass, after `shift /1` and `goto :parse_args`, through the `else` branch.
+
 ### Help and Usage Labels
 
 Separate an explicit help request from an argument error with two labels at the end of the script:
