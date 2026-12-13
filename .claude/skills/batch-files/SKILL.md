@@ -94,6 +94,43 @@ endlocal
 - `!VAR!` expands at execution time (delayed)
 - `%VAR%` expands at parse time (immediate)
 
+### Line Feed Variable
+
+A variable holding a single line feed (LF) character lets you accumulate multi-line text in one variable and write it with a single `echo`.
+
+Definition (once, near the top of the script):
+
+```bat
+setlocal EnableDelayedExpansion
+
+(set LF=^
+%=GOL=%
+)
+```
+
+- The line after `(set LF=^` must contain only `%=GOL=%`, with no spaces.
+- The caret `^` at the end of the line, outside quotes, escapes the line break, which becomes the value of `LF`.
+- `%=GOL=%` expands to an empty string (a variable name cannot contain `=`); it keeps the "empty" line visible and stable when the file is edited.
+
+Usage:
+
+```bat
+set "LIST="
+for %%i in (alpha beta gamma) do (
+    set "LIST=!LIST!item %%i!LF!"
+)
+if defined LIST (
+    >> "%OUT%" echo !LIST!
+)
+```
+
+Restrictions:
+
+- Requires `EnableDelayedExpansion`; always read `!LF!` and the accumulated variable with `!VAR!`.
+- Never use `%LF%` or `%LIST%`: with percent expansion, the first LF ends the command line and the rest of the line is discarded.
+- Lines written this way are separated by LF only, not CRLF.
+- To test whether such a variable has a value, use `if defined` (see exception 3 in *Testing Whether a Variable Has a Value*).
+
 ## Control Flow
 
 ### Conditional Execution
