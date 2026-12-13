@@ -109,8 +109,25 @@ setlocal EnableDelayedExpansion
 ```
 
 - The line after `(set LF=^` must contain only `%=GOL=%`, with no spaces.
-- The caret `^` at the end of the line, outside quotes, escapes the line break, which becomes the value of `LF`.
-- `%=GOL=%` expands to an empty string (a variable name cannot contain `=`); it keeps the "empty" line visible and stable when the file is edited.
+
+How it works:
+
+1. The caret `^` at the end of the first line, outside quotes, requests line continuation: its own line break is removed and the next line is read and appended to the command.
+2. The appended line also goes through `%...%` expansion. `%=GOL=%` becomes empty, so the line contains nothing but its own line break. The first character of an appended line is escaped, so that line break is kept as text and becomes the value of `LF`.
+3. The `)` on the third line closes the block and ends the `set` command.
+
+What `%=GOL=%` is:
+
+- It is the expansion of a variable named `=GOL=`. Such a variable cannot exist: an environment entry has the form `name=value` and the name ends at the first `=` after its first character, so `set` cannot create it. In a batch file an undefined variable expands to an empty string, so the result is empty regardless of the caller's environment.
+- An ordinary name such as `%GOL%` would be unsafe: if a variable `GOL` happened to exist, its value would end up in `LF`.
+- The name `GOL` is arbitrary; what matters is that it starts with `=` and contains another `=`.
+
+Why not a truly empty line:
+
+- An empty line works the same way (the classic form without parentheses is `set LF=^` followed by **two** empty lines), but it is fragile:
+  - it looks like a superfluous line and is easily deleted by an editor or a person; without it, `LF` receives `)` instead of a line feed and the script breaks;
+  - it can silently acquire spaces; the first escaped character is then a space, not the line feed.
+- `%=GOL=%` makes the intent visible. The no-spaces rule still applies: a space **after** `%=GOL=%` would become the first character after expansion and would be escaped instead of the line feed.
 
 Usage:
 
