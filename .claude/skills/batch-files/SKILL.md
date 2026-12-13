@@ -10,18 +10,10 @@ A comprehensive skill for creating, editing, debugging, and maintaining Windows 
 ## When to Use This Skill
 
 - Creating or editing `.bat` or `.cmd` files
-- Automating Windows tasks (file operations, deployments, backups)
-- Building CLI tools intended for a `bin/` folder on PATH
-- Writing scheduled task scripts (SCHTASKS, Task Scheduler)
-- Debugging batch script issues (variable expansion, error levels, quoting)
-- Integrating batch scripts with external tools (curl, git, Node.js, Python)
-- Scaffolding new batch-based projects with structured templates
 
 ## Prerequisites
 
 - Windows NT-based OS (Windows 7 or later)
-- cmd.exe (built-in)
-- Optional: a `bin/` directory on PATH for distributing scripts as commands
 - Optional: PATHEXT configured to include `.BAT;.CMD` (default on Windows)
 
 ## Command Interpretation
@@ -47,16 +39,8 @@ set _MY_VAR=
 - `set _PREFIX` lists variables starting with `_PREFIX`
 - No spaces around `=` — `set name = val` sets variable `"name "` to `" val"`
 
-### Special Variables
-
 | Variable | Value |
 |----------|-------|
-| `%CD%` | Current directory |
-| `%DATE%` | System date (locale-dependent) |
-| `%TIME%` | System time HH:MM:SS.mm |
-| `%RANDOM%` | Pseudorandom number 0–32767 |
-| `%ERRORLEVEL%` | Exit code of last command |
-| `%USERNAME%` | Current user name |
 | `%USERPROFILE%` | Current user profile path |
 | `%TEMP%` / `%TMP%` | Temporary file directory |
 | `%PATHEXT%` | Executable extensions list |
@@ -119,8 +103,6 @@ How it works:
 What `%=GOL=%` is:
 
 - It is the expansion of a variable named `=GOL=`. Such a variable cannot exist: an environment entry has the form `name=value` and the name ends at the first `=` after its first character, so `set` cannot create it. In a batch file an undefined variable expands to an empty string, so the result is empty regardless of the caller's environment.
-- An ordinary name such as `%GOL%` would be unsafe: if a variable `GOL` happened to exist, its value would end up in `LF`.
-- The name `GOL` is arbitrary; what matters is that it starts with `=` and contains another `=`.
 
 Why not a truly empty line:
 
