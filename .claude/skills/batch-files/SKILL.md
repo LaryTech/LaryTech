@@ -300,7 +300,7 @@ Rules:
 ```bat
 :parse_args
 if "%~1"=="" goto :args_done
-if /i "%~1"=="--help" goto :usage
+if /i "%~1"=="--help" goto :help
 if /i "%~1"=="--output" (
     set "_OUTPUT_DIR=%~2"
     shift /1
@@ -309,6 +309,40 @@ shift /1
 goto :parse_args
 :args_done
 ```
+
+### Help and Usage Labels
+
+Separate an explicit help request from an argument error with two labels at the end of the script:
+
+```bat
+:help
+echo Usage: %~nx0 --input "file.txt" [--output "dir"] [--help]
+timeout /t 10 /nobreak >nul
+exit /b 0
+
+:usage
+echo [ERROR] Missing or invalid arguments.
+echo Usage: %~nx0 --input "file.txt" [--output "dir"] [--help]
+timeout /t 5 /nobreak >nul
+exit /b 1
+```
+
+| Label | Reached when | Exit code |
+|-------|--------------|-----------|
+| `:help` | the user explicitly asked for help (`--help`) | `0` (success) |
+| `:usage` | a required argument is missing or invalid | `1` (error) |
+
+Rules:
+
+- **Reach both labels with `goto` from the main flow**, not with `call`. Then `exit /b` ends the script; from inside a `call`ed subroutine it would only end the subroutine and the script would continue.
+- **Keep `timeout` when the script may be started from a GUI** (e.g. a file manager button): the console window closes as soon as the script exits, so the message could not be read. `/nobreak` ignores key presses; `>nul` hides the countdown.
+- **`%~nx0` shows the script name only if arguments were shifted with `SHIFT /1`**; plain `SHIFT` also shifts `%0`.
+- **The syntax line appears in both labels.** Keep the two copies identical when the syntax changes.
+- **Initialize the variables filled by the parsing loop before the loop**, so values inherited from the caller's console are not taken as arguments:
+
+  ```bat
+  for %%V in (_INPUT, _OUTPUT_DIR) do set "%%~V="
+  ```
 
 ## String Processing
 
