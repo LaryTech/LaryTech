@@ -462,7 +462,6 @@ PowerShell formats all lines in one process; `for /f` brings each output line ba
 ```bat
 for /f "delims=" %%L in ('powershell -NoProfile -Command "foreach ($n in 'COMMANDER_EXE','COMMANDER_PATH','COMMANDER_DRIVE') { '[OK-SETAT] {0,-18} : \"{1}\"' -f $n, [Environment]::GetEnvironmentVariable($n) }"') do (
     echo %%L
-    >> "%OUT%" echo %%L
 )
 ```
 
