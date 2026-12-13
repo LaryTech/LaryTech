@@ -416,7 +416,7 @@ To align output in columns (e.g. the `:` after variable names of different lengt
 
 cmd.exe has no `printf`-style format: in a batch file `echo %-18s ...` does not work, because `%-18s ... %` is parsed as a variable reference, not as a format specifier.
 
-#### Option 1: PowerShell format operator
+#### Option 1: PowerShell format operator, one variable
 
 `{0,-18}` reserves a left-aligned column of 18 characters for argument 0 (the PowerShell equivalent of `%-18s`):
 
@@ -424,14 +424,9 @@ cmd.exe has no `printf`-style format: in a batch file `echo %-18s ...` does not 
 powershell -NoProfile -Command "'[OK-SETAT] {0,-18} : \"{1}\"' -f $env:VNAME, $env:VVAL"
 ```
 
-For several variables, use a single PowerShell call:
-
-```bat
-powershell -NoProfile -Command "foreach ($n in 'COMMANDER_EXE','COMMANDER_PATH','COMMANDER_DRIVE') { '[OK-SETAT] {0,-18} : \"{1}\"' -f $n, [Environment]::GetEnvironmentVariable($n) }"
-```
-
-- The values are passed through environment variables (`$env:VNAME`), not inserted into the command text, so quotes or special characters in the values cannot break the command.
-- Each call starts a PowerShell process (about one second on Windows 10). In a loop, prefer one call for all lines, or Option 2.
+- PowerShell runs as a child process and inherits the batch environment, so it can read variables set by the batch (`$env:VNAME`). The values are passed through the environment, not inserted into the command text, so quotes or special characters in the values cannot break the command.
+- PowerShell cannot set variables in the calling batch; it can only print. To use its output in the batch, capture it with `for /f` (Option 3).
+- Each call starts a PowerShell process (about one second on Windows 10).
 - A name longer than the width is not truncated; the column is widened for that line only.
 
 #### Option 2: Pure cmd.exe with a padded variable
@@ -459,6 +454,22 @@ for %%V in (COMMANDER_EXE, COMMANDER_PATH, COMMANDER_DRIVE) do (
 - Requires `EnableDelayedExpansion` (`!PAD:~0,18!`).
 - A name longer than the width is truncated; choose the width from the longest name.
 - No external process: fast, also inside loops.
+
+#### Option 3: One PowerShell call for several variables, captured with `for /f`
+
+PowerShell formats all lines in one process; `for /f` brings each output line back into the batch as `%%L`, where it can be printed, written to a file or processed further:
+
+```bat
+for /f "delims=" %%L in ('powershell -NoProfile -Command "foreach ($n in 'COMMANDER_EXE','COMMANDER_PATH','COMMANDER_DRIVE') { '[OK-SETAT] {0,-18} : \"{1}\"' -f $n, [Environment]::GetEnvironmentVariable($n) }"') do (
+    echo %%L
+    >> "%OUT%" echo %%L
+)
+```
+
+- The command is enclosed in single quotes (`('...')`); the single quotes inside it are allowed, because `for /f` takes everything between the first and the last single quote. Equivalent form with backquotes: ``for /f "usebackq delims=" %%L in (`powershell ...`) do ...``.
+- `"delims="` keeps each line whole, including spaces (the padding).
+- Only one PowerShell process for all variables.
+- With `EnableDelayedExpansion`, a `!` in the output is removed when `%%L` is used.
 
 ## Functions
 
