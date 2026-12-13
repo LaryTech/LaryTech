@@ -131,6 +131,14 @@ Exceptions — use `if defined VAR` / `if not defined VAR` instead:
 
 2. **When the value may contain double quotes** (`"`). The quotes break the comparison and can cause a syntax error, e.g. `if not "_a"b"=="_"`. `if defined` does not read the value, so it is not affected.
 
+3. **When the value may contain line feed (LF) characters**, e.g. a list accumulated with `set "LIST=!LIST!item!LF!"`. With `%VAR%` expansion, the first LF ends the command line and the rest of the line is discarded, so the comparison is truncated (wrong result or syntax error). Use `if defined`, and read such a value only with delayed expansion (`!VAR!`).
+
+   ```bat
+   if defined LIST (
+       >> "%OUT%" echo !LIST!
+   )
+   ```
+
 ### Compound Commands
 
 ```bat
