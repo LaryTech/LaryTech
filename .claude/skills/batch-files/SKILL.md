@@ -369,6 +369,43 @@ exit /b 1        & REM Return failure
 cmd /c "exit /b 42"   & REM Set ERRORLEVEL to 42 inline
 ```
 
+### Flag Variables Set from Exit Codes in a Loop
+
+To know after a loop whether a command succeeded at least once (e.g. a search tool found matches in at least one folder), set a flag variable from the command's exit code. Do not infer it from the size or content of an output file: that file may also contain other lines (missing-folder notes, error messages).
+
+Example with `ugrep` (exit codes like `grep`: `0` = matches found, `1` = no match, `2` = error):
+
+```bat
+REM 1. Initialize before the loop
+set "FOUND="
+set "ERRORS="
+
+REM 2. Set inside the loop, immediately after the command
+for /f "usebackq eol=# delims=" %%D in ("%LIST_FILE%") do (
+    ugrep -r -n -i -F -e "%WORD1%" --and -e "%WORD2%" "%%~D" >> "%OUT%" 2>&1
+    if errorlevel 2 (set "ERRORS=1") else if not errorlevel 1 set "FOUND=1"
+)
+
+REM 3. Test after the loop
+if "_%FOUND%"=="_" if "_%ERRORS%"=="_" (>> "%OUT%" echo No matches.)
+if not "_%ERRORS%"=="_" (>> "%OUT%" echo WARNING: errors occurred; results may be incomplete.)
+```
+
+| Exit code | `if errorlevel 2` | `if not errorlevel 1` | Effect |
+|-----------|-------------------|-----------------------|--------|
+| `0` | false | true | `FOUND=1` |
+| `1` | false | false | nothing |
+| `2` | true | not evaluated | `ERRORS=1` |
+
+Rules:
+
+- **Initialize explicitly.** `setlocal` does not clear inherited variables; a `FOUND` left in the caller's console would report matches that do not exist.
+- **Never reset the flag inside the loop.** Once set, it stays set, so after the loop it means "at least one iteration succeeded" (a logical OR over all iterations).
+- **Use `if errorlevel N`, not `%ERRORLEVEL%`, inside the block.** `if errorlevel N` means "exit code >= N" and is evaluated at execution time; `%ERRORLEVEL%` is expanded once, when the block is parsed.
+- **Test the highest code first.** Because `if errorlevel N` covers every value >= N, check `errorlevel 2` before `errorlevel 1`.
+- **Place the test immediately after the command.** Any command in between can change the exit code.
+- **Setting a variable inside the block needs no delayed expansion**; only reading it in the same block would. The flag is read after the loop, so the `"_%VAR%"=="_"` form is allowed (see *Testing Whether a Variable Has a Value*).
+
 ## Essential Commands Reference
 
 ### File Operations
