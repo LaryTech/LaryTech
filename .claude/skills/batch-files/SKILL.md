@@ -121,7 +121,7 @@ command1 || command2       & REM Run command2 only if command1 fails
 REM Iterate over a set of values
 for %%i in (alpha beta gamma) do echo %%i
 
-REM Remove a set of values of variables 
+REM Undefine a set of variables
 for %%i in (alpha, beta, gamma) do set "%%~i="
 
 REM Numeric range: start, step, end
