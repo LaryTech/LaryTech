@@ -107,6 +107,30 @@ if %ERRORLEVEL% neq 0 echo Command failed
 
 Comparison operators: `equ`, `neq`, `lss`, `leq`, `gtr`, `geq`. Use `/i` for case-insensitive string comparison.
 
+### Testing Whether a Variable Has a Value
+
+Instead of `if defined VAR`, use a prefixed string comparison:
+
+```bat
+if not "_%VAR%"=="_" echo VAR has a value
+if "_%VAR%"=="_" echo VAR is empty or undefined
+```
+
+Exceptions — use `if defined VAR` / `if not defined VAR` instead:
+
+1. **Inside parenthesized blocks** (`for` loops, `if ( ) else ( )`), when the variable is set or changed within the same block. `%VAR%` is expanded once, when the whole block is parsed, so the comparison sees the value from before the block. `if defined` is evaluated at execution time.
+
+   ```bat
+   set "FOUND="
+   for %%D in (a b c) do (
+       set "FOUND=1"
+       if not "_%FOUND%"=="_" echo never printed
+       if defined FOUND echo printed on every iteration
+   )
+   ```
+
+2. **When the value may contain double quotes** (`"`). The quotes break the comparison and can cause a syntax error, e.g. `if not "_a"b"=="_"`. `if defined` does not read the value, so it is not affected.
+
 ### Compound Commands
 
 ```bat
