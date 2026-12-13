@@ -802,18 +802,6 @@ When batch scripting reaches its limits, these tools extend cmd.exe capabilities
 | **GnuWin32** | Individual GNU utilities as native Windows executables |
 | **PowerShell** | Modern Windows scripting with .NET integration |
 
-## CMD Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Tab` | Auto-complete file/folder names |
-| `Up` / `Down` | Navigate command history |
-| `F7` | Show command history popup |
-| `F3` | Repeat last command |
-| `Esc` | Clear current line |
-| `Ctrl+C` | Cancel running command |
-| `Alt+F7` | Clear command history |
-
 ## Reference Files
 
 The `references/` folder contains detailed documentation:
