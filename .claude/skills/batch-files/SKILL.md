@@ -811,9 +811,6 @@ The `references/` folder contains detailed documentation:
 | `tools-and-resources.md` | Windows tools, utilities, package managers, terminals |
 | `batch-files-and-functions.md` | Example scripts, techniques, best practices links |
 | `windows-commands.md` | Comprehensive A-Z Windows command reference |
-| `cygwin.md` | Cygwin user guide and FAQ |
-| `msys2.md` | MSYS2 installation, packages, and environments |
-| `windows-subsystem-on-linux.md` | WSL setup, commands, and documentation |
 
 ## Asset Templates
 
