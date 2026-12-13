@@ -5,7 +5,7 @@ description: 'Expert-level Windows batch file (.bat/.cmd) skill for writing, deb
 
 # Batch Files
 
-A comprehensive skill for creating, editing, debugging, and maintaining Windows batch files (.bat/.cmd) using cmd.exe. Applies to CLI tool development, system administration automation, scheduled tasks, file operations scripting, and PATH-based executable scripts.
+A comprehensive skill for creating, editing, debugging, and maintaining Windows batch files (.bat/.cmd) using cmd.exe.
 
 ## When to Use This Skill
 
