@@ -262,30 +262,38 @@ goto :eof
 | `%~z1` | File size of argument 1 |
 | `%~$PATH:1` | Search PATH for argument 1 |
 
-### Fixed Positional Arguments (No SHIFT)
+### Positional Arguments Read Sequentially with SHIFT /1
 
-When a script takes a fixed number of positional arguments (at most 9), read them directly with `%~1`, `%~2`, ... and do not use `SHIFT`. After one `SHIFT`, `%1` holds what was in `%2`, so `SHIFT` + `%~1` is only a longer way of writing `%~2`.
+Read positional arguments one at a time with `SHIFT /1`, always from `%~1`. Adding a new argument later then means repeating the same three-line pattern, without renumbering anything.
 
 ```bat
+REM SHIFT /1 shifts only %1, %2, ... and keeps %0 (the script name).
+REM New argument: SHIFT /1, then set "NAME=%~1" and validate it.
 set "WORD1=%~1"
-set "WORD2=%~2"
-set "LIST_FILE=%~3"
 REM WORD1/WORD2 may contain quotes: keep if not defined (exception 2)
 if not defined WORD1 goto :usage
+
+shift /1
+set "WORD2=%~1"
 if not defined WORD2 goto :usage
+
+shift /1
+set "LIST_FILE=%~1"
 if "_%LIST_FILE%"=="_" goto :usage
+
+REM Additional arguments (4, 5, ...) go here, following the same pattern:
+REM shift /1
+REM set "ARG4=%~1"
 ```
 
 Rules:
 
+- **Use `SHIFT /1`, not plain `SHIFT`.** Plain `SHIFT` also shifts `%0`: after the first `SHIFT`, `%0` holds the former first argument, so `%~nx0` (e.g. in a `:usage` message) no longer returns the script name. `SHIFT /1` starts shifting at `%1` and leaves `%0` intact. It requires command extensions (enabled by default; `setlocal EnableExtensions` makes it explicit).
 - **Do not exit silently on a missing argument.** Instead of `if "%~1"=="" exit /b 1`, jump to a `:usage` label that prints the expected syntax and returns a non-zero exit code.
+- **Optional arguments get a default value instead of `goto :usage`**, e.g. `if "_%ARG4%"=="_" set "ARG4=default"`.
 - `set "VAR=%~1"` with an empty or missing argument leaves `VAR` undefined, so testing the variable is equivalent to testing `"%~1"==""`. Choose the test form per *Testing Whether a Variable Has a Value*.
-
-Use `SHIFT` only when:
-
-- the script needs more than 9 arguments (only `%1`–`%9` are directly accessible);
-- the number of arguments is variable and they are processed in a loop;
-- options can appear in any order (e.g. `--output path`); see *Argument Parsing Pattern* below.
+- `SHIFT` does not affect `%*`, which still expands to all original arguments.
+- Arguments beyond `%9` are reachable only through `SHIFT`. For options that can appear in any order (e.g. `--output path`), see *Argument Parsing Pattern* below.
 
 ### Argument Parsing Pattern
 
