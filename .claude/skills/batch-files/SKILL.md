@@ -406,21 +406,43 @@ if not "%_STR:World=%"=="%_STR%" echo Contains "World"
 
 ### Padding to a Fixed Column Width
 
-To align output in columns (e.g. the `:` after variable names of different lengths), append spaces to the name and cut the result to a fixed width:
+To align output in columns (e.g. the `:` after variable names of different lengths), reserve a fixed-width column for the name. Expected output:
+
+```text
+[OK-SETAT] COMMANDER_EXE      : "C:\totalcmd\TOTALCMD64.EXE"
+[OK-SETAT] COMMANDER_PATH     : "C:\totalcmd"
+[OK-SETAT] COMMANDER_DRIVE    : "C:"
+```
+
+cmd.exe has no `printf`-style format: in a batch file `echo %-18s ...` does not work, because `%-18s ... %` is parsed as a variable reference, not as a format specifier.
+
+#### Option 1: PowerShell format operator
+
+`{0,-18}` reserves a left-aligned column of 18 characters for argument 0 (the PowerShell equivalent of `%-18s`):
+
+```bat
+powershell -NoProfile -Command "'[OK-SETAT] {0,-18} : \"{1}\"' -f $env:VNAME, $env:VVAL"
+```
+
+For several variables, use a single PowerShell call:
+
+```bat
+powershell -NoProfile -Command "foreach ($n in 'COMMANDER_EXE','COMMANDER_PATH','COMMANDER_DRIVE') { '[OK-SETAT] {0,-18} : \"{1}\"' -f $n, [Environment]::GetEnvironmentVariable($n) }"
+```
+
+- The values are passed through environment variables (`$env:VNAME`), not inserted into the command text, so quotes or special characters in the values cannot break the command.
+- Each call starts a PowerShell process (about one second on Windows 10). In a loop, prefer one call for all lines, or Option 2.
+- A name longer than the width is not truncated; the column is widened for that line only.
+
+#### Option 2: Pure cmd.exe with a padded variable
+
+Append spaces to the name and cut the result to a fixed width:
 
 ```bat
 REM Width 18; the literal after %VNAME% must contain at least 18 spaces
 set "PAD=%VNAME%                  "
 set "PAD=!PAD:~0,18!"
 echo [OK-SETAT] !PAD! : "%VVAL%"
-```
-
-Output:
-
-```text
-[OK-SETAT] COMMANDER_EXE      : "C:\totalcmd\TOTALCMD64.EXE"
-[OK-SETAT] COMMANDER_PATH     : "C:\totalcmd"
-[OK-SETAT] COMMANDER_DRIVE    : "C:"
 ```
 
 In a loop over variable names, use the `for` variable directly and read the values with delayed expansion (`%VNAME%` would be expanded once, when the block is parsed):
@@ -436,7 +458,7 @@ for %%V in (COMMANDER_EXE, COMMANDER_PATH, COMMANDER_DRIVE) do (
 
 - Requires `EnableDelayedExpansion` (`!PAD:~0,18!`).
 - A name longer than the width is truncated; choose the width from the longest name.
-- cmd.exe has no `printf`-style format (`%-18s`): in a batch file `%-18s ... %` is parsed as a variable reference, not as a format specifier.
+- No external process: fast, also inside loops.
 
 ## Functions
 
