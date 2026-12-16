@@ -1,6 +1,6 @@
 ---
 name: tcm-customize
-description: 'Total Commander customization: button bar buttons in the button clipboard format (TOTALCMD#BAR#DATA) and internal commands (cm_..., cd, SelectFiles, OpenBar, ...) with their numbers and parameters. Use when creating, editing, checking or explaining a Total Commander button, or when choosing an internal command or its parameters.'
+description: 'Total Commander customization: button bar buttons in the button clipboard format (TOTALCMD#BAR#DATA) and internal commands (cm_..., cd, SelectFiles, OpenBar, ...) with their numbers and parameters, and the totalcmd.exe command line parameters (/O, /T, /L=, /R=, /S=L, ...). Use when creating, editing, checking or explaining a Total Commander button, when choosing an internal command or its parameters, or when starting Total Commander or Lister from a command line or script.'
 ---
 
 # Total Commander Customization
@@ -10,6 +10,7 @@ Sources (Total Commander wiki, retrieved 2026-12-16):
 - [Button clipboard format](https://www.ghisler.ch/wiki/index.php?title=Button_clipboard_format)
 - [Button bar](https://www.ghisler.ch/wiki/index.php?title=Button_bar) (section *Parameter*, special parameters such as [%P](https://www.ghisler.ch/wiki/index.php?title=Button_bar#%P))
 - [List of internal commands](https://www.ghisler.ch/wiki/index.php?title=List_of_internal_commands) (Total Commander 11.57)
+- [Command line parameters](https://www.ghisler.ch/wiki/index.php?title=Command_line_parameters)
 
 ## Button Clipboard Format
 
@@ -118,6 +119,120 @@ Rules:
 - Parameters are case-sensitive: the uppercase form gives the long name or path, the lowercase form the short (8.3) one; `%l` is a list file, not the short form of a single name.
 - `%P` already ends with a backslash, so `%P%N` is the full path of the file under the cursor; do not insert an extra `\` between them.
 - A literal `%` in the Parameters field is written as `%%`.
+
+## Command Line Parameters
+
+Total Commander can be called with one or two directories as command line parameters, which are set in one or both file windows. A different ini file than the default `wincmd.ini` can be specified.
+
+Syntax:
+
+```text
+totalcmd.exe [/o] [/n] [Drive1:\Directory1 [Drive2:\Directory2]] [/i=name.ini] [/f=ftpname.ini]
+totalcmd.exe [/o] [/n] [/L=Drive1:\Directory1] [/R=Drive2:\Directory2] [/i=name.ini] [/f=ftpname.ini]
+```
+
+### Paths
+
+| Parameter | Effect |
+|-----------|--------|
+| `Drive:\Directory` | The first directory is loaded into the left window, the second into the right window. Always give the full path name, including the drive. To open a stored FTP connection, use `FTPOPEN:stored_ftp_name` as path |
+| `LOADLIST:path\listfile.txt` | Loads a list of files/folders from the given text file into the file panel, same as the `LOADLIST0` button bar command |
+| `/L=` | Sets the path in the left window |
+| `/R=` | Sets the path in the right window |
+
+Accepted path forms (besides `Drive:\Directory`):
+
+- shares: `\\server\share\subdir` or `smb://server/share/subdir`;
+- virtual folders: `shell:Folder` or `::{GUID of folder}`;
+- a `.tab` file instead of a directory: loads the saved tabs, replacing the current tabs.
+
+### Instance and Window
+
+| Parameter | Effect |
+|-----------|--------|
+| `/O` | If Total Commander is already running, activates it and passes the path(s) to that instance (overrides the configuration setting for multiple windows). Optional value: `/O0` never opens a new instance (if none is running, does nothing); `/O<number>` same as `OnlyOnce=<number>` in `wincmd.ini` (positive or negative); `/O-` same as `-1`. Ignored when `/S=` is used |
+| `/N` | Opens a new Total Commander window in any case (overrides the configuration setting to allow only one copy) |
+| `/S` | Interprets the passed directories as source/target instead of left/right (for use with `/O`); e.g. a directory passed with `/R=` is the target directory |
+| `/T` | Opens the passed directory(ies) in new tab(s); also works when Total Commander is not open yet |
+| `/B` | Like `/T`, but the tab is opened in the background (not activated) in an already running program |
+| `/A` | When an archive file is passed as path, does not open it: opens the directory containing the archive and places the cursor on the archive |
+| `/P` (without `=`) | Opens the parent directory of the passed path and places the cursor on the last directory of the path, e.g. `/P c:\Windows\System32` goes to `c:\Windows` with the cursor on `System32` |
+| `/P=` | Sets the active panel at program start: `/P=L` left, `/P=R` right (overrides `ActiveRight=` in `wincmd.ini`) |
+| `/M=` | Dark mode: `0` light, `1` auto (like Windows 10 apps), `2` dark |
+| `/i=name.ini` | Uses `name.ini` instead of `wincmd.ini` for the settings |
+| `/F=ftpname.ini` | Uses `ftpname.ini` instead of `wcx_ftp.ini` for the settings of the built-in FTP client |
+| `/d=<x>` | Delays the start of Total Commander by `<x>` seconds (for the startup folder) |
+
+### Functions Started Without the Main Window
+
+| Parameter | Effect |
+|-----------|--------|
+| `/S=C` | Starts "Compare by content", e.g. `totalcmd.exe /S=C c:\file1 d:\file2` |
+| `/S=F` | Opens the "Find Files" dialog, e.g. `totalcmd.exe /S=F "c:\start path"` |
+| `/S=L` | Starts Lister and passes the file name to it for viewing (full name including path required). May include a bookmark in html files, e.g. `c:\test\test.html#bookmark` |
+| `/S=S` | Starts "Synchronize dirs" with two paths as parameters, or with a settings name: `/S=S:SettingsName` |
+| `/O=list_name` | Only combined with `/S=S:`: passes a list file for the function "Only selected (in main window)", e.g. `/O=%F` |
+| `/S=P:PORT` | Starts a parallel or USB port server for direct cable connection (`LPT1` or `USB` as port names) |
+
+Options of `/S=F`, separated by a colon (e.g. `/S=F:S1Lname`):
+
+| Option | Effect |
+|--------|--------|
+| `S<n>` | Sort results by `1` name, `2` extension, `3` size, `4` date/time; negative value for descending order. `S*` takes the sort order from the active Total Commander |
+| `L<x>` | As LAST option: loads the search with name `<x>`, e.g. `"/S=F:Lmax 1 day old"` |
+| `L=<x>` | As LAST option: same as `L<x>`, but starts the search immediately |
+| `L==<x>` | As LAST option: same as `L=<x>`, but feeds the results to the listbox when the search completes |
+
+Options of `/S=L`, separated by a colon (e.g. `/S=L:AT1C1250`):
+
+| Option | Effect |
+|--------|--------|
+| `A` | ANSI/Windows text |
+| `S` | ASCII/DOS text |
+| `V` | Variable width text |
+| `F` | Full screen (same as Alt+Enter) |
+| `T1` to `T8` | View mode: `1` Text, `2` Binary, `3` Hex, `4` Multimedia, `5` HTML, `6` Unicode, `7` UTF-8, `8` Explorer Preview |
+| `C<nr>` | Codepage, e.g. `C1251` for Cyrillic |
+| `N` | Auto-detect, but no multimedia or plugins allowed |
+| `P<x>` | As LAST option: chooses the plugin, e.g. `/S=L:Piclview` for the iclview plugin (as shown in the Lister title) |
+
+Options of `/S=S`:
+
+- `/S=S:=SettingsName`: a settings name that begins with `=` starts the comparison immediately.
+- `/S=S:=`: the equal sign alone starts the comparison with the passed directories and the last used options.
+
+### Parallel Port Driver
+
+| Parameter | Effect |
+|-----------|--------|
+| `/INSTALLDRIVER` | Installs the parallel port driver, needed only to use the parallel port connection as a normal user. Must be run as administrator |
+| `/INSTALLDRIVERQ` | Like `/INSTALLDRIVER`, silent installation |
+| `/REMOVEDRIVER` | Removes the driver installed with `/INSTALLDRIVER` |
+| `/REMOVEDRIVERQ` | Like `/REMOVEDRIVER`, silent removal |
+
+### Examples
+
+| Command line | Effect |
+|--------------|--------|
+| `totalcmd.exe c:\windows` | Left window: `c:\windows` |
+| `totalcmd.exe d:\data c:\programs` | Left: `d:\data`, right: `c:\programs` |
+| `totalcmd.exe /R=d:\data` | Right window: `d:\data` |
+| `totalcmd.exe "d:\Letters to Mr. Smith"` | Left window, long name in double quotes |
+| `totalcmd.exe /R="d:\Letters from Miller"` | Right window, long name in double quotes |
+| `totalcmd.exe c:\data\backup.zip` | Opens `backup.zip` in the left window |
+| `totalcmd.exe /I=Miller.ini /F=MFtp.ini` | Uses `Miller.ini` instead of `wincmd.ini` for all settings and `MFtp.ini` for FTP |
+| `totalcmd.exe /O /L=c:\ /R="d:\doc"` | Activates the running Total Commander, left path `c:\`, right path `d:\doc` |
+| `totalcmd.exe /O /S /R=c:\somepath` | Opens `c:\somepath` in the current target panel of the running program (`/S`: `/L=` is source, `/R=` is target) |
+| `totalcmd.exe /O /T /L=c:\somepath` | Opens a new tab with `c:\somepath` on the left side of the running Total Commander |
+| `totalcmd.exe /O /S /A c:\path\archive.zip` | Opens `c:\path` in the active panel of the running Total Commander and places the cursor on `archive.zip` without entering the archive |
+
+Rules:
+
+- The switches are not case sensitive.
+- Directory names containing spaces must be put in double quotes.
+- From a script launched by Total Commander, call the running executable through `%COMMANDER_EXE%`, e.g. `start "" "%COMMANDER_EXE%" /S=L "%OUT%"` (see the batch-custom skill, *Scripts Launched from Total Commander*).
+- `/O` is ignored when `/S=` is used.
+- Options marked "As LAST option" must be the last option after the colon.
 
 ## Internal Commands
 
