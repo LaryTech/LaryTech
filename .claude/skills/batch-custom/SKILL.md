@@ -344,6 +344,7 @@ powershell -NoProfile -Command "'[OK-SETAT] {0,-18} : \"{1}\"' -f $env:VNAME, $e
 Append spaces to the name and cut the result to a fixed width:
 
 ```bat
+REM Indentation
 REM Width 18; the literal after %VNAME% must contain at least 18 spaces
 set "PAD=%VNAME%                  "
 set "PAD=!PAD:~0,18!"
@@ -354,6 +355,7 @@ In a loop over variable names, use the `for` variable directly and read the valu
 
 ```bat
 setlocal EnableDelayedExpansion
+REM Indentation
 for %%V in (COMMANDER_EXE, COMMANDER_PATH, COMMANDER_DRIVE) do (
     set "PAD=%%V                  "
     set "PAD=!PAD:~0,18!"
