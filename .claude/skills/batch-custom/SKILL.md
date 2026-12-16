@@ -127,7 +127,7 @@ if defined LIST (
 
 Restrictions:
 
-- Requires `EnableDelayedExpansion`; always read `!LF!` and the accumulated variable with `!VAR!`.
+- Requires `EnableDelayedExpansion`; always read `!LF!` and the accumulated variable with `!VAR!`. A batch running with delayed expansion off can still use `!LF!` in a child session started with `cmd /v:on` (see *Using LF in a Child cmd Session*).
 - Never use `%LF%` or `%LIST%`: with percent expansion, the first LF ends the command line and the rest of the line is discarded.
 - Lines written this way are separated by LF only, not CRLF.
 - To test whether such a variable has a value, use `if defined` (see exception 3 in *Testing Whether a Variable Has a Value*).
