@@ -132,6 +132,38 @@ Restrictions:
 - Lines written this way are separated by LF only, not CRLF.
 - To test whether such a variable has a value, use `if defined` (see exception 3 in *Testing Whether a Variable Has a Value*).
 
+#### Using LF in a Child cmd Session (`cmd /v:on`)
+
+Source: [DosTips, post 36852](https://www.dostips.com/forum/viewtopic.php?p=36852#p36852).
+
+The trick is to use the `CMD.EXE /V:ON` option to enable delayed expansion.
+
+If delayed expansion is OFF within your batch file:
+
+```bat
+@echo off
+setlocal disableDelayedExpansion
+set ^"LF=^
+
+^"
+cmd /v:on /c "<nul set/p=abc!LF!abc"|xxd -p
+```
+
+If delayed expansion is ON within your batch file, then the exclamation points must be escaped to delay expansion until within the new CMD session:
+
+```bat
+@echo off
+setlocal enableDelayedExpansion
+set ^"LF=^
+
+^"
+cmd /v:on /c "<nul set/p=abc^!LF^!abc"|xxd -p
+```
+
+- `cmd /v:on /c "..."` runs the command in a new cmd.exe with delayed expansion enabled, so `!LF!` can be used even when the batch itself runs with delayed expansion off.
+- `<nul set/p=...` writes the text without a trailing line break.
+- `xxd -p` is not part of Windows (it ships with Vim and Git for Windows); here it only shows the written bytes in hexadecimal.
+
 ## Command-Line Arguments
 
 ### Positional Arguments Read Sequentially with SHIFT /1
