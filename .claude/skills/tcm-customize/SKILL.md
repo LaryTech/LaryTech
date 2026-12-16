@@ -52,6 +52,32 @@ Rules for writing a button:
 - Line 8: `-1` when the button does not run an internal command.
 - When the button is saved to a file, use CR-LF line endings.
 
+## Button Command Field
+
+The Command field (line 2 of the button clipboard format) can contain:
+
+| Kind | Content of the Command field |
+|------|------------------------------|
+| Program | The program to be run, including its path; fixed parameters can also be given here. The extensions `.com` and `.bat` must be given, because by default Windows only finds `.exe` |
+| Internal command | One of Total Commander's internal commands (see *Internal Commands*), e.g. `cm_OpenDesktop`, `cm_OpenDrives`, `cm_OpenControls`, `cm_OpenFonts`, `cm_OpenNetwork`, `cm_OpenPrinters`, `cm_OpenRecycled` to open a virtual folder (32-bit version) |
+| Change directory | `cd directory`; a file mask selects which files are shown, e.g. `cd directory\*.txt` |
+| FTP connection | `cd ftp://ftp.server.com`, or `ftpopen session_name`, where `session_name` is the name configured in the FTP connect dialog box |
+| Zip from list | `zipfromlist`: creates a zip file from a list of files. The Command field contains the zip file name, the Parameters field the name of the list file; the list file contains the files to be packed, one file per line |
+| Subbar | A button bar file (`.bar`), added with the *Add subbar >>* button, to switch to another button bar. Circular references are allowed (bar 1 calls bar 2 calls bar 3); do not edit a bar for which a window is already open |
+| Append tabs | `appendtabs tabfile.tab`: appends the folder tabs stored in `tabfile.tab` to the current tab header |
+| Open tabs | `opentabs tabfile.tab`: replaces the current tabs with the tabs stored in `tabfile.tab` |
+
+Rules:
+
+- For a `.bat` or `.cmd` script, write the extension in the Command field (e.g. `%COMMANDER_PATH%\Tools\search.cmd`), never only the base name.
+
+## Button Start Path Field
+
+The Start path field (line 6 of the button clipboard format) is the path set before the program is started.
+
+- If no path is given, the path of the source window is set.
+- If the Command field is `cd drive:\directory`, the path given in the Start path field is set in the other window. This sets both paths (source and target) at the same time.
+
 ## Button Parameters
 
 The Parameters field (line 3 of the button clipboard format) holds the command line parameters of the button. Fixed parameters must be specified directly after the file name, because otherwise, in a Drag&Drop, only the file name would be given to the program.
