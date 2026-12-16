@@ -8,6 +8,7 @@ description: 'Total Commander customization: button bar buttons in the button cl
 Sources (Total Commander wiki, retrieved 2026-12-16):
 
 - [Button clipboard format](https://www.ghisler.ch/wiki/index.php?title=Button_clipboard_format)
+- [Button bar](https://www.ghisler.ch/wiki/index.php?title=Button_bar) (section *Parameter*, special parameters such as [%P](https://www.ghisler.ch/wiki/index.php?title=Button_bar#%P))
 - [List of internal commands](https://www.ghisler.ch/wiki/index.php?title=List_of_internal_commands) (Total Commander 11.57)
 
 ## Button Clipboard Format
@@ -50,6 +51,47 @@ Rules for writing a button:
 - Line 7: leave it empty for a normal window, `1` for minimized, `-1` for maximized.
 - Line 8: `-1` when the button does not run an internal command.
 - When the button is saved to a file, use CR-LF line endings.
+
+## Button Parameters
+
+The Parameters field (line 3 of the button clipboard format) holds the command line parameters of the button. Fixed parameters must be specified directly after the file name, because otherwise, in a Drag&Drop, only the file name would be given to the program.
+
+Special parameters:
+
+| Parameter | Inserts into the command line |
+|-----------|-------------------------------|
+| `?` | As the first parameter: shows a dialog box with the following parameters before the program is started; the parameters can be changed there, or the execution can be prevented |
+| `%P` | The source path, including a backslash (`\`) at the end |
+| `%N` | The filename under the cursor |
+| `%T` | The current target path (especially useful for packers) |
+| `%M` | The current filename in the target directory |
+| `%O` | The current filename without extension |
+| `%S` | All selected filenames |
+| `%E` | The current extension, without the leading period |
+| `%%` | The percent sign |
+
+Long and short names:
+
+- `%N` and `%M` insert the long name; `%n` and `%m` insert the DOS alias name (8.3).
+- `%P` and `%T` insert the long path name; `%p` and `%t` insert the short path name.
+- The same applies to `%O` / `%o` and `%E` / `%e`.
+
+List files: `%L`, `%l`, `%F`, `%f`, `%D`, `%d` create a list file in the TEMP directory with the names of the selected files and directories, and append the name of the list file to the command line. The list file is deleted automatically when the called program quits.
+
+| Parameter | Content of the list file |
+|-----------|--------------------------|
+| `%L` | Long file names including the complete path, e.g. `c:\Program Files\Long name.exe` |
+| `%l` | (lowercase L) Short file names including the complete path, e.g. `C:\PROGRA~1\LONGNA~1.EXE` |
+| `%F` | Long file names without path, e.g. `Long name.exe` |
+| `%f` | Short file names without path, e.g. `LONGNA~1.EXE` |
+| `%D` | Short file names including the complete path, using the DOS character set for accents |
+| `%d` | Short file names without path, using the DOS character set for accents |
+
+Rules:
+
+- Parameters are case-sensitive: the uppercase form gives the long name or path, the lowercase form the short (8.3) one; `%l` is a list file, not the short form of a single name.
+- `%P` already ends with a backslash, so `%P%N` is the full path of the file under the cursor; do not insert an extra `\` between them.
+- A literal `%` in the Parameters field is written as `%%`.
 
 ## Internal Commands
 
