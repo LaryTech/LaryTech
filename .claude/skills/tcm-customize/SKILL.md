@@ -17,7 +17,7 @@ Total Commander wiki (retrieved 2026-12-16):
 Total Commander forum (text supplied by the user; the pages were not opened):
 
 - [Save more than 1 Tab configuration](https://www.ghisler.ch/board/viewtopic.php?t=48704) (example buttons for saving and opening folder tabs)
-- [AskParam: Asks for command-line parameters via GUI dialog](https://www.ghisler.ch/board/viewtopic.php?t=33956&start=135) (examples from the README/tutorial written by the user Ake)
+- [AskParam: Asks for command-line parameters via GUI dialog](https://www.ghisler.ch/board/viewtopic.php?t=33956&start=135) (README/tutorial written by the user Ake, kept verbatim in `references/askparam-readme.md`)
 
 ## Button Clipboard Format
 
@@ -272,15 +272,104 @@ Rules:
 
 ## AskParam.exe (Parameter Wrapper)
 
-AskParam.exe is an external tool that asks for command line parameters in a GUI dialog and then runs a command with the answers. The examples below are from the README/tutorial written by Ake in the AskParam forum thread.
+AskParam is a small standalone application (8 kB) written by the Total Commander user MVV. It shows a scriptable GUI dialog that asks for command line parameters and then runs a command with the answers, in any order. The dialog title, the prompt text and a set of suggested strings for a drop-down list can be set. Environment variables are expanded everywhere: in the path of the started application, in the suggested strings, in the full parameter string passed to that application, and in the dialog caption and hint text.
 
-Launching Total Commander with the left and right panel paths chosen in the dialog (one command line):
+- Download: [AskParam on TotalCmd.net](https://totalcmd.net/plugring/askparam.html).
+- Full README/tutorial by Ake, verbatim: [`references/askparam-readme.md`](references/askparam-readme.md).
+- The examples use `AskParam64.exe` (64-bit) or `AskParam.exe`; the options are the same.
+
+### Syntax
+
+```text
+AskParam[.exe] [<params>] [<command to execute>] [<prompt variables>]
+```
+
+- The answers are passed on through the variables `%1`, `%2`, etc. (one per `/p` prompt, in order), or through named variables `%%var%%` (prompts with `/p(e)`).
+- No space between a flag and its parameter (`/c"Title"`, `/tChoice1`).
+- Quotes are required only when the parameter contains a space.
+- Buttons, combo box entries, prompt hints and prompt variables are local to each `/p` prompt, so they must be set before the `/p` they belong to.
+
+### Options
+
+Essentials:
+
+| Option | Effect |
+|--------|--------|
+| `/c"Caption"` | Window title (default `AskParam`) |
+| `/c(1)"Left"` | Text of the left button (default `OK`) |
+| `/c(2)"Right"` | Text of the right button (default `Cancel`) |
+
+Combo box elements (set before the `/p` they belong to):
+
+| Option | Effect |
+|--------|--------|
+| `/t"Line"` | Adds a line to the drop-down list |
+| `/u"Selected Line"` | Adds a line and pre-selects it |
+
+Prompts:
+
+| Option | Effect |
+|--------|--------|
+| `/p"Param1:"` | Prompt; the answer is `%1` (the next `/p` gives `%2`, etc.) |
+| `/p(e)"var: Prompt"` | Prompt; the answer is stored in the named variable `var`, used as `%%var%%` |
+| `/p(h)"Prompt: hint"` | Prompt with a hint for the user |
+| `/p(e)"var: Prompt: hint"` | Named variable and hint, e.g. `/p(e)"age: Age?: enter age in years"` |
+
+Advanced:
+
+| Option | Effect |
+|--------|--------|
+| `/w` | Waits for the program to terminate; often the solution when the behaviour is unusual |
+| `/rl`, `/rd` | Combo box style: `/rl` locked, `/rd` editable; must precede the list entries `/t` or `/u` |
+| `/s[0-8]` | Show mode of the started program (table below) |
+| `/a[-]` | Turns topmost mode on / off |
+| `/e[-]` | Turns expanding of variables in the input field on / off |
+| `/h[-]` | Turns password entering mode on / off |
+| `/r[-]` | Turns resetting of the combo box after each `/p` on / off |
+| `/r!` | Resets the combo box |
+| `/q"~"` | Character to be replaced with a double quote |
+| `/v[500][:200]` | Dialog width and/or height |
+
+Show mode values of `/s`:
+
+| Value | Name | Effect |
+|-------|------|--------|
+| `0` | `SW_HIDE` | Hides the window and activates another window |
+| `1` | `SW_SHOWNORMAL` (`SW_NORMAL`) | Activates and displays the window in its normal size and position |
+| `2` | `SW_SHOWMINIMIZED` | Activates the window and displays it minimized |
+| `3` | `SW_SHOWMAXIMIZED` (`SW_MAXIMIZE`) | Activates the window and displays it maximized |
+| `4` | `SW_SHOWNOACTIVATE` | Displays the window in its most recent size and position, without activating it |
+| `5` | `SW_SHOW` | Activates the window and displays it in its current size and position (marked with `*` in the README, without explanation) |
+| `6` | `SW_MINIMIZE` | Minimizes the window and activates the next top-level window |
+| `7` | `SW_SHOWMINNOACTIVE` | Displays the window minimized, without activating it |
+| `8` | `SW_SHOWNA` | Displays the window in its current size and position, without activating it |
+
+### Examples
+
+Test batch file `echo.bat`, which shows the parameters it receives:
+
+```bat
+echo %*
+pause
+```
+
+| Purpose | Command line |
+|---------|--------------|
+| One prompt, answer in `%1` | `AskParam64.exe /c"Title" /p"Prompt" echo.bat %1` |
+| Two prompts, answers in `%1`, `%2` | `AskParam64.exe /c"Title" /p"Prompt 1" /p"Prompt 2" echo.bat %1 %2` |
+| Named variables, passed in reverse order | `AskParam64.exe /c"Title" /p(e)"var1: Prompt 1" /p(e)"var2: Prompt 2" echo.bat %%var2%% %%var1%%` |
+| Prompt with a hint | `AskParam64.exe /c"Title" /p(h)"Question: user instruction"` |
+| Named variable with a hint | `AskParam64.exe /c"Title" /p(e)"age: Age?: enter age in years" echo.bat %%age%%` |
+| Pre-filled list, `Choice2` pre-selected | `AskParam64.exe /c"Title" /tChoice1 /uChoice2 /tChoice3 /p"Prompt" echo.bat %1` |
+| Custom button texts | `AskParam64.exe /c"Title" /c(1)"Left" /c(2)"Right" /p"Question" echo.bat %1` |
+
+Launching Total Commander with the left and right panel paths chosen in the dialog (one command line; `/N`, `/L=` and `/R=` are Total Commander command line parameters, see *Command Line Parameters*):
 
 ```text
 AskParam /c"Launch TC" /tC:\, /uD:\ /tE:\ /p"Left panel:" /tX:\ /tZ:\ /p"Right panel:" "%COMMANDER_PATH%\TOTALCMD.exe" /N /L="%1" /R="%2"
 ```
 
-### Shutting Down a PC
+- As written in the README, the first list entry is `C:\,` (with a comma); write `/tC:\` for a plain `C:\`.
 
 Button to shut down the PC after a specified number of seconds:
 
@@ -289,12 +378,13 @@ Button to shut down the PC after a specified number of seconds:
 | Command | `AskParam.exe` |
 | Parameters | `/c"Shutdown computer after timeout" /t"After 10 minutes: 600" /u"After an hour: 3600" /t"After two hours: 7200" /c(1)"To Be" /c(2)"Not To Be" /p(h)"Shutdown timeout in seconds:" shutdown -s -t %%1` |
 
-Rules:
+### Rules
 
-- The command to run follows the AskParam options. In the examples, `%1` and `%2` in that command receive the answers to the first and second prompt (`/p`): left and right panel path, shutdown timeout.
+- Set the caption, the button texts, the list entries (`/t`, `/u`) and the combo box style (`/rl`, `/rd`) before the `/p` they belong to; the combo box style also before its `/t` / `/u` entries.
+- The command to run follows the AskParam options.
 - In the Parameters field of a button, write the placeholders as `%%1`, `%%2`: Total Commander replaces `%%` with `%` (see *Button Parameters*), so AskParam receives `%1`, `%2`.
-- `/N`, `/L=` and `/R=` in the first example are Total Commander command line parameters (see *Command Line Parameters*).
-- The meaning of the other AskParam options (`/c`, `/t`, `/u`, `/p`, `/c(n)`, `/p(h)`) is not documented in this skill; check the AskParam README before using them in a new button.
+- Named variables are written `%%var%%`; `%%` stands for `%`.
+- If the started program behaves unexpectedly, add `/w`.
 
 ## Internal Commands
 
