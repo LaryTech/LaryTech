@@ -5,7 +5,7 @@ description: Genereaza comenzi Total Commander LOADLIST (incarcarea unei liste d
 
 # Total Commander - LOADLIST
 
-Sursa: wiki oficial ghisler.ch (paginile din sectiunea "Referinte"). Disponibil din Total Commander 10.00.
+Sursa: wiki oficial ghisler.ch (paginile din sectiunea "Referinte"). `LOADLIST`: din Total Commander 10.00. `LOADLIST0` si forma `LOADLIST:` din linia de comanda: din 10.52.
 
 ## 1. Fapte verificate
 
@@ -14,7 +14,7 @@ Sursa: wiki oficial ghisler.ch (paginile din sectiunea "Referinte"). Disponibil 
 | `LOADLIST <fisier>` | Comanda interna (buton / meniu Start / usercmd.ini). Incarca lista in **panoul activ**. Nu are parametru de panou. |
 | `LOADLIST0 <fisier>` | Identic, dar fara mesaje de eroare pentru fisierele inexistente. |
 | `LOADLIST:<fisier>` | Forma pentru linia de comanda; se pune in locul unei cai la `/L=`, `/R=`. Echivalent cu `LOADLIST0`. |
-| Format lista | Un nume pe linie. Linie fara cale -> se considera directorul curent. Detaliile fisierelor sunt citite automat. Sunt acceptate si foldere. |
+| Format lista | Un nume pe linie; numele pot fi intre ghilimele (10.52+); fara wildcard-uri sau expresii regulate. Linie fara cale -> se considera directorul curent. Detaliile fisierelor sunt citite automat. Sunt acceptate si foldere. |
 
 ## 2. Alegerea panoului (parametri linie de comanda)
 
@@ -116,8 +116,8 @@ function Send-TcLoadList {
         }
 
         $listFile = Join-Path -Path $env:TEMP -ChildPath ('tc_loadlist_{0}.txt' -f [guid]::NewGuid().ToString('N'))
-        # UTF-16 LE cu BOM: sigur pe toate versiunile TC 10+ (UTF-8 corectat abia in 11.50)
-        Set-Content -LiteralPath $listFile -Value $items -Encoding Unicode
+        # UTF-8 cu BOM (PS 5.1); cu code page multi-byte este necesar TC 11.50+
+        Set-Content -LiteralPath $listFile -Value $items -Encoding UTF8
 
         switch ($Panel) {
             'Left'   { $sw = '/L=' }
@@ -155,7 +155,7 @@ Get-ChildItem -Path 'C:\Users' -Recurse -File -ErrorAction SilentlyContinue |
 1. **Fara `/O`** se deschide o instanta noua (daca setarile permit mai multe ferestre).
 2. **`LOADLIST` din buton nu alege panoul** - pentru stanga/dreapta se foloseste exclusiv linia de comanda (`/L=`, `/R=`).
 3. **Ghilimele**: documentatia arata `LOADLIST:path\listfile.txt` fara ghilimele. Forma `/L="LOADLIST:..."` este o presupunere pentru cai cu spatii - neverificata. Daca nu functioneaza, foloseste o cale fara spatii si fara ghilimele.
-4. **Codare**: UTF-8 a avut probleme pana la 11.50 (fix 18.12.24). Recomandat `-Encoding Unicode`.
+4. **Codare**: foloseste UTF-8 (`-Encoding UTF8`). Pana la 11.50 (fix 18.12.24), listele UTF-8 nu functionau mereu cand code page-ul curent era multi-byte (ex. chineza). Documentatia nu mentioneaza UTF-16.
 5. **Foldere**: inainte de 10.50, folderele fara `\` final nu erau gasite in anumite cazuri (fix 13.10.21). Pe versiuni vechi, termina caile de foldere cu `\`.
 6. **Fisierul lista nu trebuie sters imediat** (masura de precautie, nedocumentata): `Start-Process` nu asteapta ca TC sa termine citirea; nu sterge fisierul imediat dupa apel.
 7. **Atribut "compressed"**: fisierele comprimate NTFS nu erau incarcate inainte de 11.55.
