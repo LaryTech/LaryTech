@@ -1,17 +1,23 @@
 ---
 name: tcm-customize
-description: 'Total Commander customization: button bar buttons in the button clipboard format (TOTALCMD#BAR#DATA) and internal commands (cm_..., cd, SelectFiles, OpenBar, ...) with their numbers and parameters, and the totalcmd.exe command line parameters (/O, /T, /L=, /R=, /S=L, ...). Use when creating, editing, checking or explaining a Total Commander button, when choosing an internal command or its parameters, or when starting Total Commander or Lister from a command line or script.'
+description: 'Total Commander customization: button bar buttons in the button clipboard format (TOTALCMD#BAR#DATA) and internal commands (cm_..., cd, SelectFiles, OpenBar, ...) with their numbers and parameters, and the totalcmd.exe command line parameters (/O, /T, /L=, /R=, /S=L, ...), saving and opening folder tabs, and the AskParam.exe parameter dialog. Use when creating, editing, checking or explaining a Total Commander button, when choosing an internal command or its parameters, or when starting Total Commander or Lister from a command line or script.'
 ---
 
 # Total Commander Customization
 
-Sources (Total Commander wiki, retrieved 2026-12-16):
+Sources:
+
+Total Commander wiki (retrieved 2026-12-16):
 
 - [Button clipboard format](https://www.ghisler.ch/wiki/index.php?title=Button_clipboard_format)
 - [Button bar](https://www.ghisler.ch/wiki/index.php?title=Button_bar) (section *Parameter*, special parameters such as [%P](https://www.ghisler.ch/wiki/index.php?title=Button_bar#%P))
 - [List of internal commands](https://www.ghisler.ch/wiki/index.php?title=List_of_internal_commands) (Total Commander 11.57)
 - [Command line parameters](https://www.ghisler.ch/wiki/index.php?title=Command_line_parameters)
-- Forum: [Save more than 1 Tab configuration](https://www.ghisler.ch/board/viewtopic.php?t=48704) (example buttons for saving and opening folder tabs)
+
+Total Commander forum (text supplied by the user; the pages were not opened):
+
+- [Save more than 1 Tab configuration](https://www.ghisler.ch/board/viewtopic.php?t=48704) (example buttons for saving and opening folder tabs)
+- [AskParam: Asks for command-line parameters via GUI dialog](https://www.ghisler.ch/board/viewtopic.php?t=33956&start=135) (examples from the README/tutorial written by the user Ake)
 
 ## Button Clipboard Format
 
@@ -263,6 +269,32 @@ Rules:
 
 - `OpenTabs` replaces the current tabs immediately; use `AppendTabs` to keep the current tabs and add the stored ones.
 - Keep one `.tab` file per tab configuration, in one folder (e.g. `%COMMANDER_PATH%\TABs\`), so a button per configuration can open it.
+
+## AskParam.exe (Parameter Wrapper)
+
+AskParam.exe is an external tool that asks for command line parameters in a GUI dialog and then runs a command with the answers. The examples below are from the README/tutorial written by Ake in the AskParam forum thread.
+
+Launching Total Commander with the left and right panel paths chosen in the dialog (one command line):
+
+```text
+AskParam /c"Launch TC" /tC:\, /uD:\ /tE:\ /p"Left panel:" /tX:\ /tZ:\ /p"Right panel:" "%COMMANDER_PATH%\TOTALCMD.exe" /N /L="%1" /R="%2"
+```
+
+### Shutting Down a PC
+
+Button to shut down the PC after a specified number of seconds:
+
+| Field | Content |
+|-------|---------|
+| Command | `AskParam.exe` |
+| Parameters | `/c"Shutdown computer after timeout" /t"After 10 minutes: 600" /u"After an hour: 3600" /t"After two hours: 7200" /c(1)"To Be" /c(2)"Not To Be" /p(h)"Shutdown timeout in seconds:" shutdown -s -t %%1` |
+
+Rules:
+
+- The command to run follows the AskParam options. In the examples, `%1` and `%2` in that command receive the answers to the first and second prompt (`/p`): left and right panel path, shutdown timeout.
+- In the Parameters field of a button, write the placeholders as `%%1`, `%%2`: Total Commander replaces `%%` with `%` (see *Button Parameters*), so AskParam receives `%1`, `%2`.
+- `/N`, `/L=` and `/R=` in the first example are Total Commander command line parameters (see *Command Line Parameters*).
+- The meaning of the other AskParam options (`/c`, `/t`, `/u`, `/p`, `/c(n)`, `/p(h)`) is not documented in this skill; check the AskParam README before using them in a new button.
 
 ## Internal Commands
 
