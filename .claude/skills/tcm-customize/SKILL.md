@@ -11,6 +11,7 @@ Sources (Total Commander wiki, retrieved 2026-12-16):
 - [Button bar](https://www.ghisler.ch/wiki/index.php?title=Button_bar) (section *Parameter*, special parameters such as [%P](https://www.ghisler.ch/wiki/index.php?title=Button_bar#%P))
 - [List of internal commands](https://www.ghisler.ch/wiki/index.php?title=List_of_internal_commands) (Total Commander 11.57)
 - [Command line parameters](https://www.ghisler.ch/wiki/index.php?title=Command_line_parameters)
+- Forum: [Save more than 1 Tab configuration](https://www.ghisler.ch/board/viewtopic.php?t=48704) (example buttons for saving and opening folder tabs)
 
 ## Button Clipboard Format
 
@@ -233,6 +234,35 @@ Rules:
 - From a script launched by Total Commander, call the running executable through `%COMMANDER_EXE%`, e.g. `start "" "%COMMANDER_EXE%" /S=L "%OUT%"` (see the batch-custom skill, *Scripts Launched from Total Commander*).
 - `/O` is ignored when `/S=` is used.
 - Options marked "As LAST option" must be the last option after the colon.
+
+## Saving and Opening Folder Tabs
+
+Different sets of folder tabs (e.g. one per job) are kept in separate `.tab` files and loaded with a button. The same functions are available interactively: right-click on a tab (e.g. *Save tabs on both sides to file*).
+
+Commands (from *Internal Commands*, category *Has parameters*; parameter `[<filename>]`):
+
+| Command | Effect |
+|---------|--------|
+| `SaveTabs` | Active panel: saves the folder tabs to a .tab file |
+| `SaveTabsL` / `SaveTabsR` | Left / right panel: saves the folder tabs to a .tab file |
+| `SaveTabs2` | Saves the folder tabs of both panels, tabs of the active panel first |
+| `SaveTabs2L` / `SaveTabs2R` | Saves the folder tabs of both panels, tabs of the left / right panel first |
+| `OpenTabs[L,R]` | Replaces the folder tabs with those from a .tab file (no modifier: active panel; `L` left; `R` right) |
+| `AppendTabs[L,R]` | Adds the folder tabs from a .tab file to the current tabs (same modifiers) |
+
+Example buttons (contents of the Command field), with all .tab files in one folder:
+
+| Command field | Effect |
+|---------------|--------|
+| `cd %COMMANDER_PATH%\TABs\` | Opens the folder `TABs` in the active panel |
+| `SAVETABS2L %COMMANDER_PATH%\TABs\STANDARD.tab` | Saves the tabs of the left and right panel (left first) to `STANDARD.tab` |
+| `OPENTABS %COMMANDER_PATH%\TABs\STANDARD.tab` | Opens the stored tabs; replaces the existing tabs immediately |
+| `OPENTABS %COMMANDER_PATH%\TABs\Test.tab` | Opens another set of stored tabs; replaces the existing tabs immediately |
+
+Rules:
+
+- `OpenTabs` replaces the current tabs immediately; use `AppendTabs` to keep the current tabs and add the stored ones.
+- Keep one `.tab` file per tab configuration, in one folder (e.g. `%COMMANDER_PATH%\TABs\`), so a button per configuration can open it.
 
 ## Internal Commands
 
